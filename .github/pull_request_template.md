@@ -16,7 +16,7 @@ Closes #
 
 ## Checklist
 
-- [ ] Checks pass (`npm test && npm run build`)
+- [ ] Checks pass (`npm test && npm run lint && npm run build`)
 - [ ] Independent review done
 - [ ] Docs updated if behavior changed
 - [ ] No secrets, API keys, .env values, private coordinate datasets, or personal data
