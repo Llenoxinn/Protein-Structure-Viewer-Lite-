@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 
 const PORT = 4179
 const BASE_URL = `http://127.0.0.1:${PORT}`
+const CAPTURE_SCREENSHOT = process.argv.includes('--screenshot')
 
 const MOCK_PDB = [
   'HEADER    PLANT PROTEIN                           30-APR-81   1CRN              ',
@@ -114,8 +115,20 @@ async function run() {
       if (msg.type() === 'error') consoleErrors.push(msg.text())
     })
 
-    await page.route('https://files.rcsb.org/download/*', (route) => {
-      route.fulfill({
+    await page.route('https://files.rcsb.org/download/*', async (route) => {
+      if (CAPTURE_SCREENSHOT) {
+        try {
+          const live = await fetch(route.request().url())
+          if (live.ok) {
+            const text = await live.text()
+            await route.fulfill({ status: 200, contentType: 'text/plain', body: text })
+            return
+          }
+        } catch {
+          // Fall back to deterministic fixture when offline
+        }
+      }
+      await route.fulfill({
         status: 200,
         contentType: 'text/plain',
         body: MOCK_PDB,
@@ -130,6 +143,19 @@ async function run() {
       document.documentElement.classList.contains('dark'),
     )
     assert.equal(isDarkInitially, true, 'Expected dark theme by default')
+
+    if (CAPTURE_SCREENSHOT) {
+      await page.getByRole('button', { name: /Sequence/i }).click()
+      await page.waitForSelector('[aria-label="Polymer sequence strip"]')
+      await page.waitForTimeout(900)
+      await page.screenshot({
+        path: path.resolve('docs', 'screenshot.jpg'),
+        type: 'jpeg',
+        quality: 86,
+      })
+      console.log('Captured updated docs/screenshot.jpg at 1440x900.')
+      await page.getByRole('button', { name: /Sequence/i }).click()
+    }
 
     // 2. Toggle Light Mode
     await page.getByRole('button', { name: 'Switch to light mode' }).click()
