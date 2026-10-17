@@ -42,17 +42,20 @@ export default function ShortcutsModal({ open, onClose }) {
   if (!open) return null
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Keyboard shortcuts"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <button
+        type="button"
+        aria-label="Close shortcuts backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/45 cursor-default"
+      />
+
       <div
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Keyboard shortcuts"
         style={{ '--transform-origin': 'center' }}
-        className="popover-enter w-full max-w-md rounded-xl border border-[#E5E4E0] dark:border-white/15 bg-white dark:bg-[#141417] shadow-[0_20px_60px_rgba(0,0,0,0.35)] overflow-hidden"
+        className="popover-enter relative z-10 w-full max-w-md rounded-xl border border-[#E5E4E0] dark:border-white/15 bg-white dark:bg-[#141417] shadow-[0_20px_60px_rgba(0,0,0,0.35)] overflow-hidden"
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E4E0] dark:border-white/10">
           <h2 className="text-sm font-semibold text-[#111111] dark:text-[#EDEDEE]">
