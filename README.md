@@ -1,6 +1,6 @@
 # PDB Viewer
 
-> A lightweight, portfolio-grade 3D protein structure viewer built with raw Three.js — no NGL, Mol\*, or 3Dmol.js dependencies.
+> A lightweight, portfolio-grade 3D protein structure viewer built with raw Three.js and React Three Fiber — zero NGL, Mol\*, or 3Dmol.js dependencies.
 
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=fff)
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
@@ -10,73 +10,108 @@
 
 ## Features
 
-- **PDB fetch & file upload** — load by accession ID from RCSB PDB, or upload your own `.pdb` / `.ent` file
-- **3D rendering** — atoms as spheres, backbone as smooth tubes, or both at once
-- **Color schemes** — CPK element coloring, per-chain distinct colors, or residue-hash coloring
-- **Custom colors** — pick any color per element or per chain with live color inputs
-- **Theme system** — Light / Dark mode toggle with three accent presets (Green, Biology Red, Midnight Blue)
-- **Export PNG** — one-click screenshot of the current viewport
-- **Orbit controls** — rotate, pan, and zoom with damping; auto-rotate toggle
-- **Atom tooltip** — hover any atom to see element, name, residue, and chain
-- **Atom size slider** — scale all atoms and backbone from 0.3× to 2.5×
-- **Quick examples** — dropdown with 6 common PDB IDs (1CRN, 4HHB, 2PTC, 1BNA, 3HHR, 1UBQ)
-- **Performance LOD** — adaptive geometry resolution (>3k atoms: low-poly spheres, >8k atoms: point rendering)
-- **Keyboard shortcuts** — `R` reset camera, `E` cycle color scheme, `M` cycle render mode
+- **PDB & mmCIF support** — fetch by RCSB accession ID (with automatic `.pdb` → `.cif` fallback), upload via button, or drag-and-drop local `.pdb`, `.ent`, and `.cif` files onto the viewport
+- **5 raw-Three.js render modes** — **Cartoon** (secondary-structure helices, tapered beta-sheet ribbons, coils, plus bound HETATM ligands), **Ball+Stick** (instanced atoms + single-draw-call half-colored covalent bond cylinders), **Spheres** (van der Waals), **Backbone** (smooth `CA` / nucleic `P` spline), and **Both**
+- **6 scientific color schemes** — **Element (CPK)**, **Chain**, **Secondary Structure**, **B-Factor** (blue→white→red flexibility gradient), **Hydrophobicity** (Kyte-Doolittle hydropathy scale), and **Residue** hash, with live custom swatches and scientific legends
+- **3D Ångström distance measurements** — toggle Measure Mode (`D`) and click any two atoms to compute Euclidean distances in Å with dashed 3D lines and midpoint labels, or click any atom to pin its coordinates and B-factor
+- **Interactive Sequence Strip** — browse per-chain 1-letter sequences with secondary-structure markers; hover to highlight a residue in 3D, click to smoothly focus the camera on its Cα atom
+- **Structure filtering & metadata** — inspect parsed `HEADER`/`TITLE`/`EXPDTA`/`REMARK 2` resolution, toggle individual chains, ligands (`HETATM`), solvent water (`HOH`), depth cueing fog (`F`), and element composition
+- **Camera presets & export** — axis presets (`Front`, `Back`, `Left`, `Right`, `Top`, `Iso`), auto-rotate (`Space`), one-click `${pdbId}-${renderMode}.png` export, and copyable shareable URL state
+- **Instant Command Palette & Shortcuts** — press `Ctrl+K` / `⌘K` / `/` for zero-latency structure & action search, or `?` for the keyboard shortcuts modal
+- **Curated specimens** — 8 ready-to-inspect structures (`1CRN`, `4HHB`, `2PTC`, `1BNA`, `3HHR`, `1UBQ`, `1GFL`, `6LU7`)
+- **Theme system** — Light / Dark warm monochrome studio modes with Green, Biology Red, and Midnight Blue accents, honoring `prefers-reduced-motion`
+- **Adaptive GPU LOD** — ≤1,500 atoms: 24-seg spheres, 1.5k–4k: 16-seg, 4k–8k: 10-seg, >8,000 atoms: GPU `Points`
 
 ## Stack
 
 | Tool | Purpose |
 |---|---|
-| [Vite](https://vitejs.dev) | Dev server & bundler |
+| [Vite 6](https://vitejs.dev) | Dev server & production bundler (with split vendor chunks) |
 | [React 18](https://reactjs.org) | UI framework |
-| [Three.js](https://threejs.org) | 3D rendering engine |
+| [Three.js](https://threejs.org) | Raw 3D rendering engine |
 | [@react-three/fiber](https://docs.pmnd.rs/react-three-fiber) | React renderer for Three.js |
-| [@react-three/drei](https://github.com/pmndrs/drei) | R3F utilities (OrbitControls, Stats, Html) |
-| [Tailwind CSS](https://tailwindcss.com) | Dark-themed utility-first styles |
+| [@react-three/drei](https://github.com/pmndrs/drei) | OrbitControls, Line, Html helpers |
+| [Tailwind CSS 3](https://tailwindcss.com) | Warm monochrome light/dark design tokens & studio HUD |
+| [GSAP 3](https://gsap.com) | Overview page ScrollTrigger choreography |
 
 ## Getting Started
 
 ```bash
-git clone <repo-url> pdb-viewer
-cd pdb-viewer
-npm install
+git clone https://github.com/Llenoxinn/Protein-Structure-Viewer-Lite-.git
+cd Protein-Structure-Viewer-Lite-
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. Type a valid PDB ID (try `1CRN`, `2PTC`, `3HHR`) and click **Load** or press Enter.
+Open `http://localhost:5173` in your browser. Type a PDB ID (try `1CRN`, `4HHB`, `1GFL`, or `6LU7`), press `⌘K` / `/` for the Command Palette, or drag-and-drop a local `.pdb` or `.cif` file.
+
+## Verification
+
+```bash
+npm test          # Runs Node native unit tests (node --test)
+npm run build     # Builds production bundle via Vite
+```
+
+## Keyboard Shortcuts
+
+| Key | Action |
+|---|---|
+| `M` | Cycle render mode |
+| `E` | Cycle color scheme |
+| `D` | Toggle 3D Ångström distance measurement mode |
+| `F` | Toggle depth cueing fog |
+| `Space` | Toggle smooth auto-rotate |
+| `R` | Reset camera framing |
+| `Ctrl+K` / `/` | Open Command Palette |
+| `?` | Open Keyboard Shortcuts modal |
+| `Esc` | Close modal or cancel pending measurement |
 
 ## Project Structure
 
 ```
 src/
-├── main.jsx                  # ReactDOM entry
-├── index.css                 # Tailwind directives, theme CSS variables, base reset
-├── App.jsx                   # Root: state management, layout, keyboard shortcuts
+├── App.jsx                          # Root state, URL sync, drag-drop, measurement & focus orchestration
+├── index.css                        # Design tokens, custom easing curves, sliders, reduced-motion rules
 ├── components/
-│   ├── ControlPanel.jsx      # Left sidebar: search, file upload, appearance, custom colors, export
-│   ├── MoleculeScene.jsx     # Three.js canvas: instanced spheres, backbone tubes, LOD, export helper
-│   └── AtomTooltip.jsx       # Floating info card on atom hover
+│   ├── ControlPanel.jsx             # Studio HUD layout orchestrator
+│   ├── TopBar.jsx                   # Loader pill, metadata banner, tool toggles
+│   ├── InspectorPanel.jsx           # Tabbed Structure / Display / Measure drawer
+│   ├── SequenceStrip.jsx            # Interactive per-chain residue ribbon
+│   ├── StudioDock.jsx               # Floating render mode, color scheme & camera preset dock
+│   ├── CommandPalette.jsx           # Instant keyboard command palette
+│   ├── ShortcutsModal.jsx           # Keyboard shortcuts reference modal
+│   ├── AtomTooltip.jsx              # Hover info card with CPK dot, secondary structure & B-factor
+│   ├── DropZoneOverlay.jsx          # Drag-and-drop file target overlay
+│   ├── Toast.jsx                    # Interruptible status toast
+│   ├── Icons.jsx                    # Unified 1.5px vector icon library
+│   ├── LandingPage.jsx              # Editorial Overview showcase
+│   ├── MolecularSchematics.jsx      # Self-contained SVG molecular schematics
+│   ├── MoleculeScene.jsx            # R3F canvas composing modular scene primitives
+│   └── scene/
+│       ├── AtomSpheres.jsx          # Instanced spheres grouped by element
+│       ├── AtomPoints.jsx           # GPU Points LOD fallback (>8k atoms)
+│       ├── BackboneTube.jsx         # Catmull-Rom CA / P backbone splines
+│       ├── BondCylinders.jsx        # Single-draw-call half-colored covalent bond cylinders
+│       ├── CartoonRibbon.jsx        # Raw Three.js helices, Frenet beta sheets & coils
+│       ├── MeasurementOverlay.jsx   # 3D dashed distance lines, midpoint Å badges & selection halos
+│       └── CameraRig.jsx            # Auto-fit framing, axis presets, smooth focus lerp & PNG export
 └── utils/
-    ├── pdbParser.js          # fetchPDB, parsePDB (fixed-width ATOM/HETATM), centerAtoms
-    └── colorSchemes.js       # CPK colors, chain palette, getAtomColor, getAtomRadius
+    ├── residueData.js               # 1-letter codes, Kyte-Doolittle scale, solvent & covalent radii
+    ├── pdbParser.js                 # wwPDB parser (metadata, HELIX/SHEET, CONECT, sequences) + RCSB fetch
+    ├── cifParser.js                 # Zero-dependency mmCIF parser & unified format dispatcher
+    ├── bondInference.js             # O(N) spatial-hash covalent bond inference + CONECT support
+    ├── colorSchemes.js              # 6 scientific color schemes + Inspector legend helpers
+    ├── structureFilters.js          # Chain, ligand, solvent filtering & element composition
+    ├── geometryMath.js              # Ångström distance, midpoint, bounding radius & camera axis vectors
+    ├── urlState.js                  # Query-string state validation & shareable URL builder
+    └── specimens.js                 # Curated RCSB specimen catalog
 ```
-
-## How It Works
-
-PDB files use a fixed-width column format defined by the wwPDB. Each `ATOM` or `HETATM` record occupies exactly 80 characters, with fields at specific offsets: record type (1–6), serial (7–11), atom name (13–16), residue name (18–20), chain ID (22), residue sequence (23–26), and x/y/z coordinates (31–54). The parser in `pdbParser.js` reads these fields via `String.slice()` — no regex, no external libraries. Coordinates are then centered at the origin so the protein sits in the middle of the scene.
-
-Rendering uses Three.js `InstancedMesh` grouped by element, which submits a single draw call per element type regardless of atom count. Each instance stores its position in `instanceMatrix` and its per-atom color in `instanceColor`, updated via `useLayoutEffect` when the color scheme changes. For large structures (>3000 atoms), sphere geometry segments drop from 8 to 6; above 8000 atoms the renderer switches to `Points` (gl.POINTS) to keep frame rates smooth.
-
-The theme system uses CSS custom properties scoped to `[data-accent="..."]` for accent colors and Tailwind's `dark:` class variant for light/dark switching. Custom element and chain color overrides are passed into `MoleculeScene` and applied during instanced color updates.
-
-Structures are fetched directly from `https://files.rcsb.org` (configurable via `VITE_PDB_BASE_URL` in `.env`). File uploads skip the network entirely, running the same `parsePDB` + `centerAtoms` pipeline on the local file contents.
 
 ## Limitations
 
-- No hydrogen bond or secondary-structure display
 - No solvent-accessible surface rendering
-- Large structures (>15 000 atoms) may lag in sphere/backbone mode — the Points LOD helps but is still demanding
-- Single PDB file at a time (no superposition or alignment)
+- No multi-structure superposition or sequence alignment
+- Very large structures (>15,000 atoms) automatically use Points LOD in sphere mode and skip spatial bond inference above 6,500 atoms to preserve interactive frame rates
 
 ## License
 
