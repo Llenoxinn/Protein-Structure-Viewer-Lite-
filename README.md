@@ -49,7 +49,9 @@ Open `http://localhost:5173` in your browser. Type a PDB ID (try `1CRN`, `4HHB`,
 
 ```bash
 npm test          # Runs Node native unit tests (node --test)
-npm run build     # Builds production bundle via Vite
+npm run lint      # Runs ESLint + React Hooks + jsx-a11y checks
+npm run build     # Builds production bundle via Vite (with lazy Overview chunk)
+npm run test:e2e  # Runs headless Playwright visual & accessibility smoke tests
 ```
 
 ## Keyboard Shortcuts

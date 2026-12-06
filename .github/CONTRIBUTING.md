@@ -12,7 +12,7 @@ Search open and closed issues first, then pick **Bug report** or **Feature reque
 4. Wait for review. The maintainer decides the merge.
 
 ```bash
-npm test && npm run build
+npm test && npm run lint && npm run build
 ```
 
 For a suspected security vulnerability, use GitHub's private vulnerability report if enabled, or contact the maintainer privately.

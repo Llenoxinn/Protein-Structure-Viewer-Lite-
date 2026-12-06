@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { SECONDARY_COLORS } from '../utils/colorSchemes'
 
 export default function SequenceStrip({
@@ -7,13 +7,8 @@ export default function SequenceStrip({
   onSelectResidue,
 }) {
   const chainIds = Object.keys(sequences)
-  const [activeChain, setActiveChain] = useState(chainIds[0] || '')
-
-  useEffect(() => {
-    if (!sequences[activeChain]) {
-      setActiveChain(chainIds[0] || '')
-    }
-  }, [sequences, activeChain, chainIds])
+  const [selectedChain, setSelectedChain] = useState('')
+  const activeChain = sequences[selectedChain] ? selectedChain : chainIds[0] || ''
 
   if (chainIds.length === 0) return null
   const residues = sequences[activeChain] || []
@@ -30,7 +25,7 @@ export default function SequenceStrip({
           <button
             key={ch}
             type="button"
-            onClick={() => setActiveChain(ch)}
+            onClick={() => setSelectedChain(ch)}
             aria-pressed={activeChain === ch}
             className={`btn-press px-2 py-1 rounded font-mono text-[10px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
               activeChain === ch

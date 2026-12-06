@@ -3,8 +3,12 @@ import { CURATED_SPECIMENS } from '../utils/specimens'
 import { CAMERA_PRESETS } from '../utils/geometryMath'
 import { IconSearch, IconClose } from './Icons'
 
-export default function CommandPalette({
-  open,
+export default function CommandPalette(props) {
+  if (!props.open) return null
+  return <CommandPaletteDialog {...props} />
+}
+
+function CommandPaletteDialog({
   onClose,
   onLoadStructure,
   onSetRenderMode,
@@ -25,12 +29,8 @@ export default function CommandPalette({
   const inputRef = useRef(null)
 
   useEffect(() => {
-    if (open) {
-      setQuery('')
-      setActiveIndex(0)
-      inputRef.current?.focus()
-    }
-  }, [open])
+    inputRef.current?.focus()
+  }, [])
 
   const items = useMemo(() => {
     const base = [
@@ -190,12 +190,6 @@ export default function CommandPalette({
     onShareLink,
   ])
 
-  useEffect(() => {
-    setActiveIndex(0)
-  }, [query])
-
-  if (!open) return null
-
   const execute = (item) => {
     if (!item) return
     onClose()
@@ -220,17 +214,19 @@ export default function CommandPalette({
 
   // Intentionally zero open/close animation per keyboard-initiated tool speed principles
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command palette"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[14vh]"
-    >
+    <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[14vh]">
+      <button
+        type="button"
+        aria-label="Close command palette backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/45 cursor-default"
+      />
+
       <div
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDown}
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-[#E5E4E0] dark:border-white/15 bg-white dark:bg-[#141417] shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl border border-[#E5E4E0] dark:border-white/15 bg-white dark:bg-[#141417] shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
       >
         <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-[#E5E4E0] dark:border-white/10">
           <IconSearch className="w-4 h-4 text-[#787774] dark:text-white/45 shrink-0" />
@@ -238,7 +234,11 @@ export default function CommandPalette({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setActiveIndex(0)
+            }}
+            onKeyDown={handleKeyDown}
             placeholder="Jump to PDB ID, render mode, color scheme, or action..."
             className="flex-1 bg-transparent text-sm text-[#111111] dark:text-[#EDEDEE] placeholder-[#9B9A97] dark:placeholder-white/35 outline-none"
           />

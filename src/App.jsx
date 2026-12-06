@@ -1,13 +1,14 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react'
 import ControlPanel from './components/ControlPanel'
 import MoleculeScene from './components/MoleculeScene'
 import AtomTooltip from './components/AtomTooltip'
-import LandingPage from './components/LandingPage'
 import CommandPalette from './components/CommandPalette'
 import ShortcutsModal from './components/ShortcutsModal'
 import DropZoneOverlay from './components/DropZoneOverlay'
 import Toast from './components/Toast'
 import { IconSpinner } from './components/Icons'
+
+const LandingPage = lazy(() => import('./components/LandingPage'))
 import { fetchStructure, centerStructure } from './utils/pdbParser'
 import { parseStructureText } from './utils/cifParser'
 import { filterAtoms } from './utils/structureFilters'
@@ -27,7 +28,7 @@ export default function App() {
   const [atoms, setAtoms] = useState([])
   const [conectBonds, setConectBonds] = useState([])
   const [moleculeInfo, setMoleculeInfo] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
   // Display & Theme
@@ -152,9 +153,34 @@ export default function App() {
   )
 
   useEffect(() => {
-    handleLoad(initialUrl.pdb || '1CRN')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    let cancelled = false
+    const initialId = initialUrl.pdb || '1CRN'
+
+    async function loadInitial() {
+      try {
+        const fetched = await fetchStructure(initialId)
+        if (cancelled) return
+        const parsed = parseStructureText(fetched.text, fetched.format)
+        if (!parsed.atoms.length) {
+          throw new Error(`No atomic coordinates found in "${initialId}"`)
+        }
+        applyParsedStructure(parsed, fetched.id)
+      } catch (err) {
+        if (cancelled) return
+        setError(err.message)
+        setAtoms([])
+        setConectBonds([])
+        setMoleculeInfo(null)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadInitial()
+    return () => {
+      cancelled = true
+    }
+  }, [initialUrl.pdb, applyParsedStructure])
 
   const handleFileUpload = useCallback(
     (file) => {
@@ -380,11 +406,19 @@ export default function App() {
 
   if (view === 'landing') {
     return (
-      <LandingPage
-        onLaunchViewer={handleLaunchViewer}
-        theme={theme}
-        toggleTheme={toggleTheme}
-      />
+      <Suspense
+        fallback={
+          <div className="h-full w-full flex items-center justify-center bg-[#FBFBFA] dark:bg-dark">
+            <IconSpinner className="w-6 h-6 text-accent" />
+          </div>
+        }
+      >
+        <LandingPage
+          onLaunchViewer={handleLaunchViewer}
+          theme={theme}
+          toggleTheme={toggleTheme}
+        />
+      </Suspense>
     )
   }
 
