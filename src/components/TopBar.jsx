@@ -59,8 +59,8 @@ export default function TopBar({
   return (
     <div className="flex items-start justify-between gap-2 sm:gap-3">
       {/* Left: Brand + Structure Loader Pill */}
-      <div className="pointer-events-auto flex flex-col gap-2 max-w-full">
-        <div className="studio-surface flex flex-wrap items-center gap-1.5 p-1.5">
+      <div className="pointer-events-auto flex flex-col gap-2 min-w-0">
+        <div className="studio-surface flex flex-wrap lg:flex-nowrap items-center gap-1.5 p-1.5">
           {/* Brand */}
           <div className="flex items-center gap-2 pl-2 pr-2.5 py-1 border-r border-[#E5E4E0] dark:border-white/10">
             <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
@@ -99,7 +99,7 @@ export default function TopBar({
               aria-label="Curated example structures"
               onChange={handleExampleSelect}
               disabled={loading}
-              className="pl-2.5 pr-6 py-1.5 rounded-md border border-[#E5E4E0] dark:border-white/10 bg-[#F7F6F3] dark:bg-white/[0.05] text-[#4A4947] dark:text-white/75 text-[11px] outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/20 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed appearance-none transition-colors"
+              className="w-28 pl-2.5 pr-6 py-1.5 rounded-md border border-[#E5E4E0] dark:border-white/10 bg-[#F7F6F3] dark:bg-white/[0.05] text-[#4A4947] dark:text-white/75 text-[11px] outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/20 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed appearance-none transition-colors truncate"
             >
               <option value="">Specimens</option>
               {CURATED_SPECIMENS.map((ex) => (
@@ -161,7 +161,7 @@ export default function TopBar({
       {metadata && (metadata.title || metadata.resolution) && (
         <div
           title={metadata.title}
-          className="pointer-events-auto hidden xl:flex items-center gap-2 max-w-md px-3 py-2 studio-surface"
+          className="pointer-events-auto hidden xl:flex items-center gap-2 min-w-0 max-w-xs 2xl:max-w-md px-3 py-2 studio-surface"
         >
           <span className="font-mono text-[11px] font-semibold text-accent-700 dark:text-accent shrink-0">
             {metadata.idCode || pdbId}
